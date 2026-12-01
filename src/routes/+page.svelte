@@ -70,7 +70,7 @@
 
 	const stats = [
 		{ value: '3.88', label: 'GPA / 4.00' },
-		{ value: '6', label: 'Awards' },
+		{ value: '7', label: 'Awards' },
 		{ value: String(organizationCount), label: 'Organizations' },
 		{ value: String(roleCount), label: 'Roles' }
 	];
@@ -408,6 +408,12 @@
 
 	<NotionBlock>
 		<ul class="list-disc pl-6 space-y-2 text-[var(--notion-text)]">
+			<li use:reveal>
+				<span class="font-bold"
+					>1st Place on MAGE 12 ITS Application Development Division (2026)</span
+				> - Won first place in the Application Development Division of MAGE 12, held by Institut Teknologi
+				Sepuluh Nopember.
+			</li>
 			<li use:reveal>
 				<span class="font-bold"
 					>2nd Place on Garuda Hacks 7.0 Agriculture and Food System Track (2026)</span
