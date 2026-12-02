@@ -47,6 +47,7 @@
 	import FileSearch from 'lucide-svelte/icons/file-search';
 	import Radio from 'lucide-svelte/icons/radio';
 	import experienceData from '$lib/data/experience.json';
+	import { formatDuration } from '$lib/duration.js';
 	import TableOfContents from '$lib/components/TableOfContents.svelte';
 
 	let viewMode = $state<'gallery' | 'list'>('gallery');
@@ -360,7 +361,7 @@
 				{#each exp.roles as role}
 					<div class="timeline-rule mt-2 pl-[18px]" use:reveal>
 						<div class="font-medium text-[var(--notion-text)]">{role.title}</div>
-						<div class="text-sm text-[#9b9a97] mb-1">{role.duration}{#if role.location} • {role.location}{/if}</div>
+						<div class="text-sm text-[#9b9a97] mb-1">{formatDuration(role.duration)}{#if role.location} • {role.location}{/if}</div>
 						{#if role.tasks && role.tasks.length > 0}
 							<ul class="list-disc pl-5 mt-1 space-y-1 text-sm text-[var(--notion-text)]">
 								{#each role.tasks as task}
