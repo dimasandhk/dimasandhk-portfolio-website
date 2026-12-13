@@ -54,6 +54,8 @@
 	let viewMode = $state<'gallery' | 'list'>('gallery');
 
 	import { projects } from '$lib/data/projects.js';
+	import { achievements } from '$lib/data/achievements.js';
+	import AchievementTimeline from '$lib/components/AchievementTimeline.svelte';
 
 	const featuredProjects = projects.filter((p) => p.featured);
 
@@ -66,13 +68,13 @@
 		{ id: 'github', label: 'GitHub Activity' }
 	];
 
-	// Derived from the experience data so they can't drift out of sync.
+	// Derived from the data so they can't drift out of sync.
 	const organizationCount = experienceData.length;
 	const roleCount = experienceData.reduce((total, exp) => total + exp.roles.length, 0);
 
 	const stats = [
 		{ value: '3.88', label: 'GPA / 4.00' },
-		{ value: '7', label: 'Awards' },
+		{ value: String(achievements.length), label: 'Awards' },
 		{ value: String(organizationCount), label: 'Organizations' },
 		{ value: String(roleCount), label: 'Roles' }
 	];
@@ -410,46 +412,7 @@
 	</NotionBlock>
 
 	<NotionBlock>
-		<ul class="list-disc pl-6 space-y-2 text-[var(--notion-text)]">
-			<li use:reveal>
-				<span class="font-bold"
-					>1st Place on MAGE 12 ITS Application Development Division (2026)</span
-				> - Won first place in the Application Development Division of MAGE 12, held by Institut Teknologi
-				Sepuluh Nopember.
-			</li>
-			<li use:reveal>
-				<span class="font-bold"
-					>2nd Place on Garuda Hacks 7.0 Agriculture and Food System Track (2026)</span
-				> - Developed Tambak, an application that supports sustainable aquaculture through biofloc technology,
-				real-time water quality monitoring, and treatment recommendations.
-			</li>
-			<li use:reveal>
-				<span class="font-bold">2nd Place on GEMASTIK XVIII Smart City Division (2025)</span> - Developed
-				an innovative smart city solution for Jakarta's flood control system.
-			</li>
-			<li use:reveal>
-				<span class="font-bold">2nd Place on Technology Development - KRTI (2025)</span> - Designed
-				and implemented advanced control systems for unmanned aerial vehicles for disaster surveillance
-				and response.
-			</li>
-			<li use:reveal>
-				<span class="font-bold"
-					>3rd Place on Web Development Hackathon Fit Competition 2025 - UKSW</span
-				> - Developed an interactive mapping platform designed to translate complex environmental data
-				into intuitive, personalized visuals
-			</li>
-			<li use:reveal>
-				<span class="font-bold"
-					>Finalist Teknofest 2025 International UAV Competition Free Mission Category</span
-				> - Finalist in the International UAV Competition Free Mission Category, showcasing a custom auto
-				mapping flight, autonomous system, and cloud surveillance system.
-			</li>
-			<li use:reveal>
-				<span class="font-bold"
-					>Best Methodology Award on Technology Development - KRTI (2024)</span
-				> - Recognized for comprehensive methodology of our innovation and systematic engineering approach.
-			</li>
-		</ul>
+		<AchievementTimeline items={achievements} />
 	</NotionBlock>
 
 	<NotionBlock>

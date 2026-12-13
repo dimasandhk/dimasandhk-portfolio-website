@@ -21,6 +21,9 @@
 
 	let { children } = $props();
 
+	/** How long the loading screen stays up; the banner is mostly assembled by then. */
+	const LOADING_MS = 650;
+
 	let isContactOpen = $state(false);
 	let theme = $state<'dark' | 'light'>('dark');
 	let isLoading = $state(true);
@@ -110,11 +113,13 @@
 
 		document.documentElement.classList.toggle('dark', theme === 'dark');
 
+		// Nothing to watch without motion, so the page is shown right away.
+		const wait = prefersReducedMotion() ? 0 : LOADING_MS;
 		const timer = setTimeout(() => {
 			isLoading = false;
 			// Entrance animations start as the loading screen fades, not underneath it.
 			setMotionReady();
-		}, 1200);
+		}, wait);
 
 		return () => clearTimeout(timer);
 	});

@@ -14,6 +14,9 @@ export interface Project {
 	featured?: boolean;
 }
 
+/** URL hash that opens a project's details on /projects. */
+export const projectSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 export const projects: Project[] = [
 	{
 		title: 'BEM ITS Official Website',

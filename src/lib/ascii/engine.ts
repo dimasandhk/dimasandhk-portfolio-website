@@ -76,6 +76,8 @@ export interface Frame {
 	ripples: readonly Ripple[];
 	/** 0 to 1, how "on" the scene is. Only scenes tied to live data use it. */
 	level: number;
+	/** 0 to 1, how far the scene has assembled itself out of random characters. */
+	intro: number;
 }
 
 export interface Grid {
@@ -202,6 +204,30 @@ function refract(from: Grid, to: Grid, { ripples, time }: Frame) {
 	}
 }
 
+const NOISE = '#%*+=-:.<>/\\|[]{}01';
+
+/** Replaces cells that have not settled yet with noise; the picture builds from the ground up. */
+function scramble({ cols, rows, chars, colors }: Grid, { intro, time }: Frame) {
+	if (intro >= 1) return;
+	const tick = Math.floor(time * 20);
+	for (let y = 0; y < rows; y++) {
+		const rowDelay = 0.55 * (1 - y / rows);
+		for (let x = 0; x < cols; x++) {
+			const settlesAt = 0.1 + rowDelay + hash(x, y + 51) * 0.35;
+			if (intro >= settlesAt) continue;
+			const i = y * cols + x;
+			const isForming = chars[i] !== SPACE && intro > settlesAt - 0.3;
+			const roll = hash(x + tick * 31, y + tick * 17);
+			if (isForming || roll < 0.14) {
+				chars[i] = NOISE.charCodeAt(Math.floor(hash(x + tick, y * 7 + tick) * NOISE.length));
+				if (!isForming) colors[i] = C.edge;
+			} else {
+				chars[i] = SPACE;
+			}
+		}
+	}
+}
+
 export interface Renderer {
 	chars: Uint16Array;
 	colors: Uint8Array;
@@ -220,6 +246,7 @@ export function createRenderer(scene: SceneDefinition, cols: number, rows: numbe
 			composed.colors.fill(C.none);
 			compose(composed, frame);
 			refract(composed, output, frame);
+			scramble(output, frame);
 		}
 	};
 }

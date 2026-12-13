@@ -34,11 +34,9 @@
 
 <div class="relative w-full flex flex-col min-h-full pb-32">
 	<!-- Cover -->
-	<div class="relative h-[30vh] w-full overflow-hidden bg-[var(--notion-bg)]">
-		<div class="hero-cover absolute inset-0">
-			<div use:parallax={0.5} class="absolute inset-0 will-change-transform">
-				<AsciiBanner {scene} level={sceneLevel} />
-			</div>
+	<div class="cover relative h-[30vh] w-full overflow-hidden bg-[var(--notion-bg)]">
+		<div use:parallax={0.5} class="absolute inset-0 will-change-transform">
+			<AsciiBanner {scene} level={sceneLevel} />
 		</div>
 		<BannerCaption text={caption} showTime={captionTime} />
 	</div>
@@ -79,6 +77,11 @@
 </div>
 
 <style>
+	/* Sits above the loading screen, so the banner assembles itself while the page loads. */
+	:global(body:has(.loading)) .cover {
+		z-index: 101;
+	}
+
 	:global(.notion-content > *) {
 		margin-bottom: 0.5rem;
 	}

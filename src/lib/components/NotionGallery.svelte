@@ -7,6 +7,7 @@
 	import Link from 'lucide-svelte/icons/link';
 	import Check from 'lucide-svelte/icons/check';
 	import { onMount } from 'svelte';
+	import { projectSlug } from '$lib/data/projects.js';
 
 	interface GalleryItem {
 		title: string;
@@ -37,9 +38,7 @@
 	onMount(() => {
 		const hash = window.location.hash.slice(1);
 		if (hash) {
-			const project = items.find(
-				(item) => item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') === hash
-			);
+			const project = items.find((item) => projectSlug(item.title) === hash);
 			if (project) {
 				selectedItem = project;
 			}
@@ -48,7 +47,7 @@
 
 	$effect(() => {
 		if (selectedItem) {
-			const hash = selectedItem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+			const hash = projectSlug(selectedItem.title);
 			window.history.replaceState(null, '', `#${hash}`);
 		} else {
 			window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -58,7 +57,7 @@
 	async function copyProjectLink() {
 		if (selectedItem) {
 			const url = new URL(window.location.href);
-			const hash = selectedItem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+			const hash = projectSlug(selectedItem.title);
 			url.hash = hash;
 			await navigator.clipboard.writeText(url.toString());
 			isCopied = true;

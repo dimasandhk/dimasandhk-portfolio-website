@@ -263,9 +263,6 @@ h3 {
 	}
 
 	/* ---- Page header ---- */
-	.motion-ready .hero-cover {
-		animation: cover-settle 1.4s var(--ease-out) backwards;
-	}
 	.motion-ready .hero-icon {
 		animation: pop-in 640ms var(--ease-spring) backwards;
 	}

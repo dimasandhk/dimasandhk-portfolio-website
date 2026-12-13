@@ -26,6 +26,8 @@
 	/** Cells the cursor travels before it leaves another small ripple behind. */
 	const WAKE_SPACING = 7;
 	const MAX_RIPPLES = 8;
+	/** Seconds the scene takes to assemble itself when the banner appears. */
+	const INTRO = 0.95;
 	const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
 
 	const banner: Action<HTMLCanvasElement, number> = (canvas, initialLevel) => {
@@ -52,6 +54,7 @@
 		let wakeFrom: Point | null = null;
 		let targetLevel = initialLevel;
 		let shownLevel = initialLevel;
+		let intro = prefersReducedMotion() ? 1 : 0;
 
 		let frame = 0;
 		let lastFrame = 0;
@@ -82,7 +85,7 @@
 
 		function draw() {
 			if (!renderer) return;
-			renderer.render({ time, dark, pointer, ripples, level: shownLevel });
+			renderer.render({ time, dark, pointer, ripples, level: shownLevel, intro });
 			const { chars, colors } = renderer;
 			// Any leftover sliver of height goes to the sky, so the ground meets the bottom edge.
 			const top = canvas.height - rows * cellHeight;
@@ -115,6 +118,8 @@
 			// Clamped so the scene resumes where it was after a pause instead of jumping ahead.
 			const seconds = Math.min(elapsed, 100) / 1000;
 			time += seconds;
+			// Not clamped: a busy page must not leave the scene half assembled.
+			intro = Math.min(1, intro + elapsed / 1000 / INTRO);
 			shownLevel += clamp(targetLevel - shownLevel, -seconds, seconds);
 			ripples = ripples.filter((ripple) => time - ripple.born < rippleLife(ripple));
 			draw();
@@ -122,7 +127,9 @@
 
 		function updatePlayback() {
 			cancelAnimationFrame(frame);
-			if (isVisible && !prefersReducedMotion()) frame = requestAnimationFrame(loop);
+			if (!isVisible || prefersReducedMotion()) return;
+			lastFrame = performance.now();
+			frame = requestAnimationFrame(loop);
 		}
 
 		function toCell(event: MouseEvent) {
