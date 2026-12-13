@@ -1,5 +1,6 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
+	import { radio } from '$lib/ascii/radio.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import MetaTags from '$lib/components/MetaTags.svelte';
 	import { pageSEO } from '$lib/config/seo';
@@ -49,6 +50,7 @@
 	let nowPlaying = $state<NowPlaying | null>(null);
 	let topTracks = $state<SpotifyTrack[]>([]);
 	let isSpotifyLoading = $state(true);
+	const isOnAir = $derived(nowPlaying?.isPlaying ?? false);
 
 	import { onMount } from 'svelte';
 
@@ -95,9 +97,11 @@
 <NotionPage
 	title="Links"
 	icon="🔗"
-	coverImage="/Banner_Linked_baru.png"
-	mobileCoverImage="/Banner_Linked_mobile.png"
 	domicile="Jakarta, Indonesia | GMT+7"
+	scene={radio}
+	sceneLevel={isOnAir ? 1 : 0}
+	caption={isOnAir ? `On air: ${nowPlaying?.title}, ${nowPlaying?.artist}` : 'Off air'}
+	captionTime={!isOnAir}
 >
 	<NotionBlock>
 		<p class="text-[16px] leading-[1.5] mb-6" use:reveal>Everything you need to find me on the internet.</p>

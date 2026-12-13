@@ -1,5 +1,6 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
+	import { skyline } from '$lib/ascii/skyline.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import NotionGallery from '$lib/components/NotionGallery.svelte';
 	import GithubContributions from '$lib/components/GithubContributions.svelte';
@@ -221,9 +222,10 @@
 <NotionPage
 	title="Dimas Andhika's Portfolio"
 	icon="👋"
-	coverImage="/Banner_Linked_baru.png"
-	mobileCoverImage="/Banner_Linked_mobile.png"
 	domicile="Jakarta, Indonesia | GMT+7"
+	scene={skyline}
+	caption="Jakarta"
+	captionTime
 >
 	<NotionBlock>
 		<h2 id="about" class="text-2xl font-semibold mb-2 mt-4 text-[var(--notion-text)]" use:reveal>
