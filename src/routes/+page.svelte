@@ -52,6 +52,7 @@
 	import CloudCog from 'lucide-svelte/icons/cloud-cog';
 	import Rocket from 'lucide-svelte/icons/rocket';
 	import Waypoints from 'lucide-svelte/icons/waypoints';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 	import experienceData from '$lib/data/experience.json';
 	import { formatDuration } from '$lib/duration.js';
 	import TableOfContents from '$lib/components/TableOfContents.svelte';
@@ -67,11 +68,16 @@
 	const tocSections = [
 		{ id: 'about', label: 'About Me' },
 		{ id: 'skills', label: 'Skills' },
-		{ id: 'experience', label: 'Experience' },
+		{ id: 'experience', label: 'Experiences' },
 		{ id: 'achievements', label: 'Achievements' },
 		{ id: 'projects', label: 'Projects' },
 		{ id: 'github', label: 'GitHub Activity' }
 	];
+
+	// Entries marked `collapsed` in the data wait behind a button; anything new is shown.
+	const shownExperience = experienceData.filter((exp) => !exp.collapsed);
+	const otherExperience = experienceData.filter((exp) => exp.collapsed);
+	let showOtherExperience = $state(false);
 
 	// Derived from the data so they can't drift out of sync.
 	const organizationCount = experienceData.length;
@@ -237,6 +243,53 @@
 	jsonLd={[websiteSchema, personSchema]}
 />
 
+{#snippet experienceEntry(exp: (typeof experienceData)[number])}
+	<div class="flex flex-col gap-1">
+		<div class="flex items-center gap-2" use:reveal>
+			{#if exp.logo}
+				<img
+					src={exp.logo}
+					alt=""
+					width="28"
+					height="28"
+					loading="lazy"
+					class="reveal-child w-7 h-7 rounded flex-shrink-0 border border-[var(--notion-border)] object-cover"
+				/>
+			{/if}
+			<h3 class="text-lg font-semibold text-[var(--notion-text)]">{exp.company}</h3>
+			{#if exp.totalDuration}
+				<span class="text-sm text-[#9b9a97] italic ml-2">({exp.totalDuration})</span>
+			{/if}
+		</div>
+
+		{#each exp.roles as role}
+			<div class="timeline-rule mt-2 pl-[18px]" use:reveal>
+				<div class="font-medium text-[var(--notion-text)]">{role.title}</div>
+				<div class="text-sm text-[#9b9a97] mb-1">{formatDuration(role.duration)}{#if role.location} • {role.location}{/if}</div>
+				{#if role.tasks && role.tasks.length > 0}
+					<ul class="list-disc pl-5 mt-1 space-y-1 text-sm text-[var(--notion-text)]">
+						{#each role.tasks as task}
+							<li>{task}</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if role.skills && role.skills.length > 0}
+					<div class="flex flex-wrap gap-1.5 mt-2">
+						{#each role.skills as skill, j}
+							<span
+								class="notion-tag reveal-child px-2 py-0.5 rounded text-xs"
+								style="{tagStyle(skill)} --i: {j};"
+							>
+								{skill}
+							</span>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
 <NotionPage
 	title="Dimas Andhika's Portfolio"
 	icon="👋"
@@ -354,57 +407,54 @@
 	<NotionBlock>
 		<div class="section-rule flex items-center gap-2 pb-2 mb-4 mt-8" use:reveal>
 			<span class="section-emoji text-xl">💼</span>
-			<h2 id="experience" class="text-xl font-semibold text-[var(--notion-text)]">Experience</h2>
+			<h2 id="experience" class="text-xl font-semibold text-[var(--notion-text)]">Experiences</h2>
 		</div>
 	</NotionBlock>
 
 	<div class="mb-8 flex flex-col gap-6">
-		{#each experienceData as exp}
-			<div class="flex flex-col gap-1">
-				<div class="flex items-center gap-2" use:reveal>
-					{#if exp.logo}
-						<img
-							src={exp.logo}
-							alt=""
-							width="28"
-							height="28"
-							loading="lazy"
-							class="reveal-child w-7 h-7 rounded flex-shrink-0 border border-[var(--notion-border)] object-cover"
-						/>
-					{/if}
-					<h3 class="text-lg font-semibold text-[var(--notion-text)]">{exp.company}</h3>
-					{#if exp.totalDuration}
-						<span class="text-sm text-[#9b9a97] italic ml-2">({exp.totalDuration})</span>
-					{/if}
-				</div>
-
-				{#each exp.roles as role}
-					<div class="timeline-rule mt-2 pl-[18px]" use:reveal>
-						<div class="font-medium text-[var(--notion-text)]">{role.title}</div>
-						<div class="text-sm text-[#9b9a97] mb-1">{formatDuration(role.duration)}{#if role.location} • {role.location}{/if}</div>
-						{#if role.tasks && role.tasks.length > 0}
-							<ul class="list-disc pl-5 mt-1 space-y-1 text-sm text-[var(--notion-text)]">
-								{#each role.tasks as task}
-									<li>{task}</li>
-								{/each}
-							</ul>
-						{/if}
-						{#if role.skills && role.skills.length > 0}
-							<div class="flex flex-wrap gap-1.5 mt-2">
-								{#each role.skills as skill, j}
-									<span
-										class="notion-tag reveal-child px-2 py-0.5 rounded text-xs"
-										style="{tagStyle(skill)} --i: {j};"
-									>
-										{skill}
-									</span>
-								{/each}
-							</div>
-						{/if}
-					</div>
-				{/each}
-			</div>
+		{#each shownExperience as exp}
+			{@render experienceEntry(exp)}
 		{/each}
+
+		<!-- Stays in the page while hidden, so search engines still see it. -->
+		<div id="other-experience" class="flex flex-col gap-6" hidden={!showOtherExperience}>
+			{#each otherExperience as exp}
+				{@render experienceEntry(exp)}
+			{/each}
+		</div>
+
+		{#if otherExperience.length > 0}
+			<button
+				class="group flex w-full cursor-pointer items-center gap-3 rounded border border-dashed border-[var(--notion-border)] px-3 py-2 text-sm text-[#9b9a97] transition hover:bg-[var(--notion-hover)] hover:text-[var(--notion-text)] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:outline-none focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--notion-bg)]"
+				aria-expanded={showOtherExperience}
+				aria-controls="other-experience"
+				onclick={() => (showOtherExperience = !showOtherExperience)}
+			>
+				{#if !showOtherExperience}
+					<span class="flex -space-x-1.5">
+						{#each otherExperience as exp}
+							<img
+								src={exp.logo}
+								alt=""
+								width="22"
+								height="22"
+								loading="lazy"
+								class="h-[22px] w-[22px] rounded border border-[var(--notion-border)] object-cover"
+							/>
+						{/each}
+					</span>
+				{/if}
+				<span class="font-medium"
+					>{showOtherExperience ? 'Show less' : `Show ${otherExperience.length} others`}</span
+				>
+				<ChevronDown
+					size={16}
+					class="ml-auto transition-transform duration-300 {showOtherExperience
+						? 'rotate-180'
+						: ''}"
+				/>
+			</button>
+		{/if}
 	</div>
 
 	<!-- Achievements Section -->

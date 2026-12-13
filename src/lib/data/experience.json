@@ -131,6 +131,7 @@
 	},
 	{
 		"company": "Ini Lho ITS!",
+		"collapsed": true,
 		"logo": "/logos/ini-lho-its.png",
 		"roles": [
 			{
@@ -147,6 +148,7 @@
 	},
 	{
 		"company": "Future Energy Summit (Futurest)",
+		"collapsed": true,
 		"logo": "/logos/futurest.png",
 		"roles": [
 			{
@@ -163,6 +165,7 @@
 	},
 	{
 		"company": "Society of Renewable Energy ITS (SRE ITS SC)",
+		"collapsed": true,
 		"logo": "/logos/sre-its.png",
 		"roles": [
 			{
@@ -179,6 +182,7 @@
 	},
 	{
 		"company": "ARA 7.0",
+		"collapsed": true,
 		"logo": "/logos/ara.png",
 		"roles": [
 			{
