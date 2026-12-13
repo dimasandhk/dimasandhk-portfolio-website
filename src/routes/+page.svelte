@@ -1,6 +1,7 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
 	import { skyline } from '$lib/ascii/skyline.js';
+	import { night } from '$lib/backdrop/night.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import NotionGallery from '$lib/components/NotionGallery.svelte';
 	import HighlightedText from '$lib/components/HighlightedText.svelte';
@@ -301,6 +302,7 @@
 	icon="👋"
 	domicile="Jakarta, Indonesia | GMT+7"
 	scene={skyline}
+	backdrop={night}
 	caption="Jakarta"
 	captionTime
 >

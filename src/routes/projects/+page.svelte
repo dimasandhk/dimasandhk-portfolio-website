@@ -1,6 +1,7 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
 	import { survey } from '$lib/ascii/survey.js';
+	import { contours } from '$lib/backdrop/contours.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import NotionGallery from '$lib/components/NotionGallery.svelte';
 	import MetaTags from '$lib/components/MetaTags.svelte';
@@ -43,6 +44,7 @@
 	title="Projects"
 	icon="🚀"
 	scene={survey}
+	backdrop={contours}
 	caption="Teknofest 2025, auto-mapping flight"
 >
 	<NotionBlock>

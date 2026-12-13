@@ -3,13 +3,16 @@
 	import AsciiBanner from '$lib/components/AsciiBanner.svelte';
 	import BannerCaption from '$lib/components/BannerCaption.svelte';
 	import type { SceneDefinition } from '$lib/ascii/engine.js';
-	import { parallax } from '$lib/motion';
+	import Backdrop from '$lib/components/Backdrop.svelte';
+	import type { FieldDefinition } from '$lib/backdrop/field.js';
 	interface Props {
 		title: string;
 		icon?: string;
 		domicile?: string;
 		/** ASCII scene shown in the banner. */
 		scene: SceneDefinition;
+		/** What the dots behind the page do. */
+		backdrop: FieldDefinition;
 		/** 0 to 1, for scenes that react to live data. */
 		sceneLevel?: number;
 		caption: string;
@@ -23,6 +26,7 @@
 		icon = '📄',
 		domicile,
 		scene,
+		backdrop,
 		sceneLevel = 0,
 		caption,
 		captionTime = false,
@@ -32,12 +36,12 @@
 	const titleWords = $derived(title.split(' '));
 </script>
 
+<Backdrop field={backdrop} level={sceneLevel} />
+
 <div class="relative w-full flex flex-col min-h-full pb-32">
 	<!-- Cover -->
-	<div class="cover relative h-[30vh] w-full overflow-hidden bg-[var(--notion-bg)]">
-		<div use:parallax={0.5} class="absolute inset-0 will-change-transform">
-			<AsciiBanner {scene} level={sceneLevel} />
-		</div>
+	<div class="cover relative h-[30vh] w-full">
+		<AsciiBanner {scene} level={sceneLevel} />
 		<BannerCaption text={caption} showTime={captionTime} />
 	</div>
 

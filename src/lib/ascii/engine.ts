@@ -228,6 +228,37 @@ function scramble({ cols, rows, chars, colors }: Grid, { intro, time }: Frame) {
 	}
 }
 
+/**
+ * Breaks the bottom of a rendered scene up into the page below it: copies of its last rows
+ * that get sparser and lighter with every row, slowly falling.
+ *
+ * @param bottom Row of the scene that is visible right above the edge.
+ * @param reach How many rows the scene carries on for, per column.
+ */
+export function dissolve(
+	scene: { chars: Uint16Array; colors: Uint8Array },
+	into: { chars: Uint16Array; colors: Uint8Array },
+	{ cols, bottom, reach, time }: { cols: number; bottom: number; reach: Float32Array; time: number }
+) {
+	const fallen = Math.floor(time * 3);
+	for (let i = 0; i < into.chars.length; i++) {
+		const x = i % cols;
+		const y = Math.floor(i / cols);
+		into.chars[i] = SPACE;
+		const progress = (y + 0.5) / reach[x];
+		if (progress >= 1 || hash(x, y - fallen) < progress ** 0.6) continue;
+
+		// Taken from the last few rows, trying the others where one has a gap.
+		for (let n = 0; n < 4; n++) {
+			const from = Math.max(0, bottom - ((y + n) % 4)) * cols + x;
+			if (scene.chars[from] === SPACE) continue;
+			into.chars[i] = progress < 0.2 ? scene.chars[from] : code(progress < 0.5 ? ':' : '.');
+			into.colors[i] = scene.colors[from];
+			break;
+		}
+	}
+}
+
 export interface Renderer {
 	chars: Uint16Array;
 	colors: Uint8Array;

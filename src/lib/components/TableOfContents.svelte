@@ -64,7 +64,7 @@
      FloatingNav on the right. Width is kept under the ~190px gutter available at the
      xl breakpoint so it never overlaps the content column. -->
 <nav
-	class="enter-left fixed left-6 top-1/2 -translate-y-1/2 z-40 hidden xl:block w-[150px]"
+	class="enter-left fixed left-6 top-1/2 -translate-y-1/2 z-40 hidden xl:block w-[150px] bg-[var(--notion-bg)] shadow-[0_0_10px_10px_var(--notion-bg)]"
 	aria-label="On this page"
 >
 	<div class="text-[11px] font-medium uppercase tracking-wide text-[#9b9a97] mb-2 pl-3">

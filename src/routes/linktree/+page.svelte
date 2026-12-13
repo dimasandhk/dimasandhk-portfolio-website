@@ -1,6 +1,7 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
 	import { radio } from '$lib/ascii/radio.js';
+	import { signal } from '$lib/backdrop/signal.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import MetaTags from '$lib/components/MetaTags.svelte';
 	import { pageSEO } from '$lib/config/seo';
@@ -99,6 +100,7 @@
 	icon="🔗"
 	domicile="Jakarta, Indonesia | GMT+7"
 	scene={radio}
+	backdrop={signal}
 	sceneLevel={isOnAir ? 1 : 0}
 	caption={isOnAir ? `On air: ${nowPlaying?.title}, ${nowPlaying?.artist}` : 'Off air'}
 	captionTime={!isOnAir}

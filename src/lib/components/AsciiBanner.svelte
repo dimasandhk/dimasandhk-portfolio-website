@@ -1,10 +1,13 @@
 <script lang="ts">
 	import type { Action } from 'svelte/action';
-	import { prefersReducedMotion } from '$lib/motion.js';
+	import { openness } from '$lib/backdrop/field.js';
+	import { parallax, prefersReducedMotion } from '$lib/motion.js';
 	import {
 		CELL_ASPECT,
 		clamp,
 		createRenderer,
+		dissolve,
+		hash,
 		paletteFor,
 		rippleLife,
 		type Point,
@@ -23,12 +26,31 @@
 
 	const CELL_HEIGHT = 10;
 	const FRAME_MS = 1000 / 20;
+	/** Speed of the banner relative to the page when scrolling. */
+	const PARALLAX = 0.5;
+	/** Rows the banner dissolves over: out in the margins, and above the page title. */
+	const TAIL_ROWS = 13;
+	const TAIL_ROWS_TEXT = 4;
 	/** Cells the cursor travels before it leaves another small ripple behind. */
 	const WAKE_SPACING = 7;
 	const MAX_RIPPLES = 8;
 	/** Seconds the scene takes to assemble itself when the banner appears. */
 	const INTRO = 0.95;
 	const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+
+	/** A canvas of character cells that only repaints the ones that changed. */
+	interface Surface {
+		context: CanvasRenderingContext2D;
+		chars: Uint16Array;
+		colors: Uint8Array;
+		paintedChars: Uint16Array;
+		paintedColors: Uint8Array;
+		/** Pixels above the first row. */
+		top: number;
+	}
+
+	/** Below the banner, where it breaks up into the page's dots. */
+	let tailCanvas = $state<HTMLCanvasElement>();
 
 	const banner: Action<HTMLCanvasElement, number> = (canvas, initialLevel) => {
 		const context = canvas.getContext('2d');
@@ -42,9 +64,10 @@
 		let rows = 0;
 		let cellWidth = 0;
 		let cellHeight = 0;
-		// What is on the canvas right now, so only cells that changed are repainted.
-		let paintedChars = new Uint16Array(0);
-		let paintedColors = new Uint8Array(0);
+		let scenery: Surface | null = null;
+		let tail: Surface | null = null;
+		/** Rows the tail reaches down, per column. */
+		let reach = new Float32Array(0);
 
 		let dark = root.classList.contains('dark');
 		let palette = paletteFor(dark);
@@ -73,40 +96,83 @@
 			cols = Math.ceil(canvas.width / cellWidth);
 			rows = Math.max(14, Math.floor(canvas.height / cellHeight));
 
-			context!.font = `500 ${cellHeight * 0.96}px ${FONT}`;
-			context!.textAlign = 'center';
-			context!.textBaseline = 'middle';
-
 			renderer = createRenderer(scene, cols, rows);
+			// Any leftover sliver of height goes to the sky, so the ground meets the bottom edge.
+			scenery = createSurface(context!, renderer, canvas.height - rows * cellHeight);
+			layoutTail(ratio);
 			ripples = [];
 			pointer = null;
 			repaint();
 		}
 
-		function draw() {
-			if (!renderer) return;
-			renderer.render({ time, dark, pointer, ripples, level: shownLevel, intro });
-			const { chars, colors } = renderer;
-			// Any leftover sliver of height goes to the sky, so the ground meets the bottom edge.
-			const top = canvas.height - rows * cellHeight;
+		function createSurface(
+			context: CanvasRenderingContext2D,
+			cells: { chars: Uint16Array; colors: Uint8Array },
+			top: number
+		): Surface {
+			context.font = `500 ${cellHeight * 0.96}px ${FONT}`;
+			context.textAlign = 'center';
+			context.textBaseline = 'middle';
+			return {
+				context,
+				chars: cells.chars,
+				colors: cells.colors,
+				paintedChars: new Uint16Array(cells.chars.length),
+				paintedColors: new Uint8Array(cells.chars.length),
+				top
+			};
+		}
 
+		function layoutTail(ratio: number) {
+			const tailContext = tailCanvas?.getContext('2d');
+			if (!tailCanvas || !tailContext) return;
+			tailCanvas.width = canvas.width;
+			tailCanvas.height = TAIL_ROWS * cellHeight;
+			tailCanvas.style.height = `${tailCanvas.height / ratio}px`;
+			const size = cols * TAIL_ROWS;
+			const cells = { chars: new Uint16Array(size), colors: new Uint8Array(size) };
+			tail = createSurface(tailContext, cells, 0);
+			reach = Float32Array.from({ length: cols }, (_, x) => {
+				const open = openness((x * cellWidth) / ratio, canvas.clientWidth);
+				const rows = TAIL_ROWS_TEXT + (TAIL_ROWS - TAIL_ROWS_TEXT) * open;
+				return rows * (0.65 + hash(x, 7) * 0.35);
+			});
+		}
+
+		function draw() {
+			if (!renderer || !scenery) return;
+			renderer.render({ time, dark, pointer, ripples, level: shownLevel, intro });
+			paint(scenery);
+			if (!tail) return;
+
+			// The banner slides down behind its own edge, so the last visible row changes.
+			const hidden = prefersReducedMotion() ? 0 : Math.min(window.scrollY, innerHeight) * PARALLAX;
+			const bottom = rows - 1 - Math.floor(hidden / CELL_HEIGHT);
+			dissolve(renderer, tail, { cols, bottom, reach, time });
+			paint(tail);
+		}
+
+		function paint({ context, chars, colors, paintedChars, paintedColors, top }: Surface) {
 			for (let i = 0; i < chars.length; i++) {
 				if (chars[i] === paintedChars[i] && colors[i] === paintedColors[i]) continue;
 				paintedChars[i] = chars[i];
 				paintedColors[i] = colors[i];
 				const x = (i % cols) * cellWidth;
 				const y = top + Math.floor(i / cols) * cellHeight;
-				context!.clearRect(x, y, cellWidth, cellHeight);
+				context.clearRect(x, y, cellWidth, cellHeight);
 				if (chars[i] === 32) continue;
-				context!.fillStyle = palette[colors[i]];
-				context!.fillText(String.fromCharCode(chars[i]), x + cellWidth / 2, y + cellHeight / 2);
+				context.fillStyle = palette[colors[i]];
+				context.fillText(String.fromCharCode(chars[i]), x + cellWidth / 2, y + cellHeight / 2);
 			}
 		}
 
 		function repaint() {
-			context!.clearRect(0, 0, canvas.width, canvas.height);
-			paintedChars = new Uint16Array(cols * rows).fill(32);
-			paintedColors = new Uint8Array(cols * rows);
+			for (const surface of [scenery, tail]) {
+				if (!surface) continue;
+				surface.context.clearRect(0, 0, canvas.width, canvas.height);
+				surface.paintedChars.fill(32);
+				surface.paintedColors.fill(0);
+			}
 			draw();
 		}
 
@@ -201,6 +267,24 @@
 	};
 </script>
 
-<div class="h-full w-full" role="img" aria-label={scene.label}>
-	<canvas use:banner={level} class="block h-full w-full"></canvas>
+<div class="absolute inset-0 overflow-hidden bg-[var(--notion-bg)]">
+	<div
+		use:parallax={PARALLAX}
+		class="absolute inset-0 will-change-transform"
+		role="img"
+		aria-label={scene.label}
+	>
+		<canvas use:banner={level} class="block h-full w-full"></canvas>
+	</div>
 </div>
+<canvas
+	bind:this={tailCanvas}
+	class="tail pointer-events-none absolute top-full left-0 w-full"
+	aria-hidden="true"
+></canvas>
+
+<style>
+	.tail {
+		mask-image: linear-gradient(rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.3));
+	}
+</style>
