@@ -3,6 +3,7 @@
 	import { skyline } from '$lib/ascii/skyline.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import NotionGallery from '$lib/components/NotionGallery.svelte';
+	import HighlightedText from '$lib/components/HighlightedText.svelte';
 	import GithubContributions from '$lib/components/GithubContributions.svelte';
 	import MetaTags from '$lib/components/MetaTags.svelte';
 	import AppWindow from 'lucide-svelte/icons/app-window';
@@ -78,6 +79,11 @@
 	const shownExperience = experienceData.filter((exp) => !exp.collapsed);
 	const otherExperience = experienceData.filter((exp) => exp.collapsed);
 	let showOtherExperience = $state(false);
+
+	// Pastel highlighter pens for the descriptions, one per organization in turn.
+	const markers = ['#ffe68a', '#a8e6cf', '#ffc2d9', '#b5dcff', '#ffd3a8', '#d9c8ff'];
+	const markerColor = (exp: (typeof experienceData)[number]) =>
+		markers[experienceData.indexOf(exp) % markers.length];
 
 	// Derived from the data so they can't drift out of sync.
 	const organizationCount = experienceData.length;
@@ -244,7 +250,7 @@
 />
 
 {#snippet experienceEntry(exp: (typeof experienceData)[number])}
-	<div class="flex flex-col gap-1">
+	<div class="flex flex-col gap-1" style="--marker: {markerColor(exp)}">
 		<div class="flex items-center gap-2" use:reveal>
 			{#if exp.logo}
 				<img
@@ -269,7 +275,7 @@
 				{#if role.tasks && role.tasks.length > 0}
 					<ul class="list-disc pl-5 mt-1 space-y-1 text-sm text-[var(--notion-text)]">
 						{#each role.tasks as task}
-							<li>{task}</li>
+							<li><HighlightedText text={task} /></li>
 						{/each}
 					</ul>
 				{/if}
