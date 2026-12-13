@@ -1,40 +1,46 @@
 <script lang="ts">
 	import Globe from 'lucide-svelte/icons/globe';
+	import AsciiBanner from '$lib/components/AsciiBanner.svelte';
+	import BannerCaption from '$lib/components/BannerCaption.svelte';
+	import type { SceneDefinition } from '$lib/ascii/engine.js';
 	import { parallax } from '$lib/motion';
 	interface Props {
 		title: string;
 		icon?: string;
-		coverImage?: string;
-		mobileCoverImage?: string;
 		domicile?: string;
+		/** ASCII scene shown in the banner. */
+		scene: SceneDefinition;
+		/** 0 to 1, for scenes that react to live data. */
+		sceneLevel?: number;
+		caption: string;
+		/** Adds the current time in Jakarta to the caption. */
+		captionTime?: boolean;
 		children?: import('svelte').Snippet;
 	}
 
-	let { title, icon = '📄', coverImage, mobileCoverImage, domicile, children }: Props = $props();
+	let {
+		title,
+		icon = '📄',
+		domicile,
+		scene,
+		sceneLevel = 0,
+		caption,
+		captionTime = false,
+		children
+	}: Props = $props();
 
-	const fallbackCover = 'linear-gradient(90deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%)';
 	const titleWords = $derived(title.split(' '));
 </script>
 
 <div class="relative w-full flex flex-col min-h-full pb-32">
-	<!-- Cover Image -->
-	<div class="relative h-[30vh] w-full overflow-hidden">
+	<!-- Cover -->
+	<div class="relative h-[30vh] w-full overflow-hidden bg-[var(--notion-bg)]">
 		<div class="hero-cover absolute inset-0">
-			<div
-				use:parallax={0.5}
-				class="absolute w-full bg-cover bg-center will-change-transform cover-bg"
-				style="
-					height: 200%;
-					top: -50%;
-					--bg-desktop: {coverImage ? `url(${coverImage})` : fallbackCover};
-					--bg-mobile: {mobileCoverImage
-					? `url(${mobileCoverImage})`
-					: coverImage
-						? `url(${coverImage})`
-						: fallbackCover};
-				"
-			></div>
+			<div use:parallax={0.5} class="absolute inset-0 will-change-transform">
+				<AsciiBanner {scene} level={sceneLevel} />
+			</div>
 		</div>
+		<BannerCaption text={caption} showTime={captionTime} />
 	</div>
 
 	<div class="mx-auto w-full max-w-[900px] px-4 md:px-12 relative">
@@ -73,16 +79,6 @@
 </div>
 
 <style>
-	.cover-bg {
-		background-image: var(--bg-desktop);
-	}
-
-	@media (max-width: 768px) {
-		.cover-bg {
-			background-image: var(--bg-mobile);
-		}
-	}
-
 	:global(.notion-content > *) {
 		margin-bottom: 0.5rem;
 	}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import NotionPage from '$lib/components/NotionPage.svelte';
+	import { survey } from '$lib/ascii/survey.js';
 	import NotionBlock from '$lib/components/NotionBlock.svelte';
 	import NotionGallery from '$lib/components/NotionGallery.svelte';
 	import MetaTags from '$lib/components/MetaTags.svelte';
@@ -41,8 +42,8 @@
 <NotionPage
 	title="Projects"
 	icon="🚀"
-	coverImage="/Banner_Linked_baru.png"
-	mobileCoverImage="/Banner_Linked_mobile.png"
+	scene={survey}
+	caption="Teknofest 2025, auto-mapping flight"
 >
 	<NotionBlock>
 		<p class="text-[16px] leading-[1.5] mb-6" use:reveal>
