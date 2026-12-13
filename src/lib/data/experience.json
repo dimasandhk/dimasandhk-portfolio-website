@@ -6,9 +6,15 @@
 			{
 				"title": "Software Engineer Intern",
 				"duration": "October 2026 - Present",
-				"location": "",
-				"tasks": [],
-				"skills": []
+				"location": "Jakarta, Indonesia",
+				"tasks": [
+					"Shipped 17 tickets in my first 5 weeks (38 commits, 45+ PRs) on MyHero, PMI Indonesia's B2B sales and distribution platform. The work covered a React/TypeScript web app, a Laravel API and AWS data pipelines.",
+					"Fixed a high-priority inbound master-data bug in 2 AWS Lambda and a SQS handler: customer price categories from the distributor system were never updated when no mapping existed. I agreed on 4 business rules with the team and implemented them. I also made the handler skip bad records instead of failing the whole SQS batch, and checked the fix end to end on dev using Gherkin test cases I wrote.",
+					"Built a v2 Laravel API with 13 endpoints for principals to run retailer annual reviews. It covers creating and editing reviews, accepting or rejecting retailers one by one or in bulk, status-gated submission, summaries and proof-document upload. I reused the existing annual-review tables instead of adding 4 duplicate ones. I also structured the code into repository, service and resource layers, with a single exception class that returns consistent JSON errors.",
+					"Queried and transformed data across PMI's distribution databases (customers, products, sales orders, master data) to reproduce defects and validate fixes against real records. I also used this to build test datasets and back up feature decisions.",
+					"Closed a role-access gap that let view/export-only users copy sales-order transactions. On the frontend, the action now requires create permission. In the Laravel API, I opened the matching product and customer endpoints to that permission."
+				],
+				"skills": ["ReactJS", "TypeScript", "Laravel", "AWS Lambda", "AWS SQS", "Gherkin"]
 			}
 		]
 	},
@@ -21,14 +27,14 @@
 				"duration": "January 2026 - July 2026 (7 months)",
 				"location": "Jakarta, Indonesia",
 				"tasks": [
-					"Delivered features across 3 consecutive release cycles (R2.1 Duplicate SKU, R2.2 Automate Dimension, RB2.3 Auto-Activate SKU) on Brify, an internal product-launch platform serving Brand Commerce, Stock Management, and QC teams publishing to multiple e-commerce marketplaces.",
-					"Built the store-selection (PID) flow for Auto-Activate SKU, collapsing a 2-system activation path into a single in-app action and removing the manual fallback where partial failures required direct intervention on Paragon's production marketplace account.",
-					"Shipped Automate Dimension end-to-end: box management page with role-based access guards, box-size computation logic for bundle and non-bundle briefs, and oversize shipping validation, replacing manual box-size entry on every brief and migrating the sizing taxonomy across 200+ live SKUs from small/medium to regular/large.",
-					"Implemented Duplicate SKU with autofill for BOM, BPOM, and SAP pricing across GWP, FOC, bundle, and variant product types, cutting brief creation time from 45 to 5 minutes for repeat launches.",
-					"Built Brief Log History, a post-launch audit trail with product comparison drawer, image diffing, and BOM change tracking; resolved 15+ technical review comments across the feature before merge.",
-					"Resolved cross-system pricing inconsistencies between Brify, Magpie, SAP, and Odoo ERP by migrating discount calculation to SAP as a single source of truth, fixing user-reported HET 0 and price-mismatch defects."
+					"Delivered full-stack features across 4 consecutive release cycles (R1 to RB2.3) on Brify, an internal product-launch platform (NextJS, Express, Sequelize, PostgreSQL) that syncs briefs to Magpie OMS and SAP/Odoo ERP. Built or reworked 14 REST endpoints and wrote 17 database migrations.",
+					"Built the store-selection (PID) flow for Auto-Activate SKU, collapsing a 2-system activation path into a single in-app action and removing a manual fallback that required direct intervention on Paragon's production marketplace account.",
+					"Automated stock status, which used to be updated by hand, with a Kubernetes CronJob. It pulls live warehouse stock from Magpie (25 SKUs in parallel, 3 retries), applies safety-stock rules, and logs every change to an audit table that separates user and system edits.",
+					"Shipped Automate Dimension end to end: per-brand box rules, a box-size algorithm for bundle and non-bundle products, and oversize and QC-approval gates. It replaced manual box entry on every brief and moved 200+ live SKUs to regular/large sizing.",
+					"Hardened the Magpie/SAP/Odoo integration with a typed ERP error layer that made error responses consistent and stopped ERP 401/403s from logging users out. Made the SAP price the single source of truth for discounts, fixing HET 0 and price-mismatch defects.",
+					"Implemented Duplicate SKU with autofill for BOM, BPOM, and SAP pricing across GWP, FOC, bundle, and variant product types, cutting brief creation time from 45 to 5 minutes for repeat launches."
 				],
-				"skills": ["SAP", "Odoo ERP", "Magpie", "RBAC", "ExpressJS", "Next.js", "TanStack", "PostgreSQL"]
+				"skills": ["Next.js", "ExpressJS", "Sequelize", "PostgreSQL", "TanStack", "Kubernetes", "SAP", "Odoo ERP", "Magpie", "RBAC"]
 			}
 		]
 	},

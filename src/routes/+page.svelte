@@ -45,8 +45,13 @@
 	import HardDrive from 'lucide-svelte/icons/hard-drive';
 	import ChartLine from 'lucide-svelte/icons/chart-line';
 	import Search from 'lucide-svelte/icons/search';
-	import FileSearch from 'lucide-svelte/icons/file-search';
-	import Radio from 'lucide-svelte/icons/radio';
+	import CodeXml from 'lucide-svelte/icons/code-xml';
+	import Martini from 'lucide-svelte/icons/martini';
+	import Gauge from 'lucide-svelte/icons/gauge';
+	import Blocks from 'lucide-svelte/icons/blocks';
+	import CloudCog from 'lucide-svelte/icons/cloud-cog';
+	import Rocket from 'lucide-svelte/icons/rocket';
+	import Waypoints from 'lucide-svelte/icons/waypoints';
 	import experienceData from '$lib/data/experience.json';
 	import { formatDuration } from '$lib/duration.js';
 	import TableOfContents from '$lib/components/TableOfContents.svelte';
@@ -90,6 +95,8 @@
 		reactnative: 'blue',
 		tailwindcss: 'blue',
 		fibergo: 'blue',
+		gingo: 'blue',
+		sequelize: 'blue',
 		flask: 'blue',
 		mysql: 'blue',
 		postgresql: 'blue',
@@ -107,27 +114,32 @@
 		vitest: 'green',
 		nodejs: 'green',
 		django: 'green',
+		fastapi: 'green',
+		jetpackcompose: 'green',
+		gherkin: 'green',
 		mongodb: 'green',
 		supabase: 'green',
 		drizzle: 'green',
-		nginx: 'green',
 		gns3: 'green',
-		svelte: 'orange',
 		ubuntu: 'orange',
 		cloudflare: 'orange',
 		cloudflarepages: 'orange',
 		cloudflaretunnels: 'orange',
 		prometheus: 'orange',
 		grafana: 'orange',
-		cheerioscraper: 'orange',
 		awsec2: 'orange',
-		s3miniosupabasestorage: 'orange',
+		awsservices: 'orange',
+		awslambda: 'orange',
+		awssqs: 'orange',
+		s3miniosupabasestoragecloudflarer2: 'orange',
 		nestjs: 'red',
+		laravel: 'red',
 		redis: 'red',
 		mongoose: 'red',
 		git: 'red',
 		ansible: 'red',
 		kotlin: 'purple',
+		php: 'purple',
 		odooerp: 'purple',
 		tanstack: 'brown'
 	};
@@ -146,6 +158,7 @@
 				{ name: 'Typescript', icon: FileCode2 },
 				{ name: 'Golang', icon: Binary },
 				{ name: 'Python', icon: Code2 },
+				{ name: 'PHP', icon: CodeXml },
 				{ name: 'Kotlin', icon: Layers }
 			]
 		},
@@ -156,8 +169,8 @@
 				{ name: 'ReactJS', icon: Atom },
 				{ name: 'NextJS', icon: Triangle },
 				{ name: 'VueJS', icon: Component },
-				{ name: 'Svelte', icon: Flame },
 				{ name: 'React Native', icon: Smartphone },
+				{ name: 'Jetpack Compose', icon: Rocket },
 				{ name: 'Tailwind CSS', icon: Palette },
 				{ name: 'Vitest', icon: TestTube }
 			]
@@ -170,8 +183,11 @@
 				{ name: 'ExpressJS', icon: ServerCog },
 				{ name: 'NestJS', icon: Box },
 				{ name: 'Fiber (Go)', icon: Zap },
+				{ name: 'Gin (Go)', icon: Martini },
 				{ name: 'Flask', icon: FlaskConical },
-				{ name: 'Django', icon: Code }
+				{ name: 'FastAPI', icon: Gauge },
+				{ name: 'Django', icon: Code },
+				{ name: 'Laravel', icon: Blocks }
 			]
 		},
 		{
@@ -182,7 +198,7 @@
 				{ name: 'PostgreSQL', icon: Database },
 				{ name: 'MongoDB', icon: Leaf },
 				{ name: 'Redis', icon: Waves },
-				{ name: 'S3 (MinIO, Supabase Storage)', icon: HardDrive },
+				{ name: 'S3 (MinIO, Supabase Storage, Cloudflare R2)', icon: HardDrive },
 				{ name: 'Prisma', icon: Triangle },
 				{ name: 'Drizzle', icon: CloudRain },
 				{ name: 'Mongoose', icon: Database }
@@ -194,9 +210,10 @@
 			wide: true,
 			skills: [
 				{ name: 'Docker', icon: Container },
+				{ name: 'AWS Services', icon: CloudCog },
 				{ name: 'Kubernetes', icon: Network },
+				{ name: 'Linux Server Administration', icon: ServerCog },
 				{ name: 'Ubuntu', icon: CircleDot },
-				{ name: 'Nginx', icon: Server },
 				{ name: 'CloudFlare', icon: Cloud },
 				{ name: 'Git', icon: GitBranch },
 				{ name: 'GitHub Actions', icon: Github },
@@ -206,8 +223,7 @@
 				{ name: 'Vagrant', icon: Box },
 				{ name: 'Ansible', icon: Wrench },
 				{ name: 'GNS3', icon: Network },
-				{ name: 'Cheerio (Scraper)', icon: FileSearch },
-				{ name: 'Ngrok', icon: Radio }
+				{ name: 'Tailscale', icon: Waypoints }
 			]
 		}
 	];
